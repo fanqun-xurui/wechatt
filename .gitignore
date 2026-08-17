@@ -1,0 +1,38 @@
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db
+
+# Build outputs and dependencies
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/target/
+**/coverage/
+*.log
+logs/
+
+# Local secrets and runtime configuration
+.env
+.env.*
+!**/.env.example
+**/application-local.properties
+**/application-*.local.properties
+**/config/*.properties
+!**/config/*.example.properties
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Git-history backups retained while creating the unified repository
+**/.git-local-backup/
+
+# Internal reports and temporary files
+CODE_AUDIT_*.md
+tmp/
+

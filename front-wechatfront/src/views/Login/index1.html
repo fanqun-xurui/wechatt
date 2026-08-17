@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>太仓交通出行</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <script src="https://unpkg.com/element-plus"></script>
+
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-light: #60A5FA;
+            --primary-dark: #1E40AF;
+            --bg: #F0F2F5;
+            --card: #FFFFFF;
+            --text: #1F2937;
+            --text-muted: #9CA3AF;
+            --hex-size: 68px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .page {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--card);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== Banner ===== */
+        .banner {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .banner-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .banner-fallback {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0B1D3A 0%, #163A7A 35%, #2563EB 65%, #60A5FA 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .banner-fallback::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                    radial-gradient(circle at 20% 80%, rgba(96, 165, 250, 0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.2) 0%, transparent 50%);
+        }
+
+        .banner-fallback::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .banner-wave {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 40px;
+        }
+
+        .banner-text {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: #fff;
+        }
+
+        .banner-badge {
+            display: inline-block;
+            padding: 4px 16px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .banner-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+            margin-bottom: 8px;
+        }
+
+        .banner-subtitle {
+            font-size: 13px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 4px;
+        }
+
+        /* ===== Section ===== */
+        .section {
+            padding: 28px 20px 24px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 0 2px;
+        }
+
+        .title-icon-bar {
+            width: 5px;
+            height: 22px;
+            background: linear-gradient(180deg, var(--primary-light), var(--primary));
+            border-radius: 3px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .title-text {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text);
+            margin-right: 14px;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+
+        .title-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, #E5E7EB 0%, transparent 100%);
+        }
+
+        /* ===== Module Grid ===== */
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px 0;
+            justify-items: center;
+        }
+
+        .module-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            opacity: 0;
+            animation: moduleFadeIn 0.5s ease forwards;
+        }
+
+        .module-item:active {
+            transform: scale(0.93);
+        }
+
+        .section:first-of-type .module-item:nth-child(1) { animation-delay: 0.05s; }
+        .section:first-of-type .module-item:nth-child(2) { animation-delay: 0.1s; }
+        .section:first-of-type .module-item:nth-child(3) { animation-delay: 0.15s; }
+        .section:first-of-type .module-item:nth-child(4) { animation-delay: 0.2s; }
+        .section:first-of-type .module-item:nth-child(5) { animation-delay: 0.25s; }
+        .section:first-of-type .module-item:nth-child(6) { animation-delay: 0.3s; }
+
+        .section:last-of-type .module-item:nth-child(1) { animation-delay: 0.35s; }
+        .section:last-of-type .module-item:nth-child(2) { animation-delay: 0.4s; }
+        .section:last-of-type .module-item:nth-child(3) { animation-delay: 0.45s; }
+        .section:last-of-type .module-item:nth-child(4) { animation-delay: 0.5s; }
+        .section:last-of-type .module-item:nth-child(5) { animation-delay: 0.55s; }
+        .section:last-of-type .module-item:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes moduleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===== Hexagon ===== */
+        .hexagon-wrap {
+            width: var(--hex-size);
+            height: calc(var(--hex-size) * 1.1547);
+            position: relative;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 4px 12px rgba(37, 99, 235, 0.3));
+            transition: filter 0.3s ease;
+        }
+
+        .module-item:active .hexagon-wrap {
+            filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.4));
+        }
+
+        .hexagon-bg {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(150deg, #5B9CF5 0%, #2563EB 50%, #1E4FB0 100%);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: background 0.3s ease;
+        }
+
+        .hexagon-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.18) 0%, transparent 60%);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            pointer-events: none;
+        }
+
+        .hexagon-bg svg {
+            width: 30px;
+            height: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .module-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        /* ===== Divider ===== */
+        .section-divider {
+            height: 10px;
+            background: var(--bg);
+            position: relative;
+        }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #E5E7EB, transparent);
+        }
+
+        .section-divider::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #E5E7EB, transparent);
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            padding: 24px 20px;
+            text-align: center;
+            background: var(--bg);
+        }
+
+        .footer-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .footer-safe {
+            height: env(safe-area-inset-bottom, 12px);
+            background: var(--bg);
+        }
+
+        /* ===== Ripple ===== */
+        .ripple-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.12);
+            transform: scale(0);
+            animation: rippleEffect 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes rippleEffect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 360px) {
+            :root {
+                --hex-size: 58px;
+            }
+
+            .banner {
+                height: 180px;
+            }
+
+            .banner-title {
+                font-size: 24px;
+                letter-spacing: 4px;
+            }
+
+            .hexagon-bg svg {
+                width: 26px;
+                height: 26px;
+            }
+
+            .module-name {
+                font-size: 12px;
+            }
+
+            .section {
+                padding: 22px 16px 20px;
+            }
+        }
+
+        @media (min-width: 481px) {
+            .page {
+                border-left: 1px solid #E5E7EB;
+                border-right: 1px solid #E5E7EB;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="page">
+
+        <!-- ===== Banner ===== -->
+        <div class="banner">
+            <img
+                    v-if="bannerSrc"
+                    :src="bannerSrc"
+                    class="banner-img"
+                    @load="bannerLoaded = true"
+                    @error="bannerSrc = ''"
+                    alt="太仓交通"
+            />
+            <div v-if="!bannerSrc" class="banner-fallback">
+                <div class="banner-text">
+                    <div class="banner-badge">TAICANG TRANSPORT</div>
+                    <h1 class="banner-title">太仓交通</h1>
+                    <p class="banner-subtitle">便捷出行 · 一路相伴</p>
+                </div>
+                <svg class="banner-wave" viewBox="0 0 480 40" preserveAspectRatio="none">
+                    <path d="M0 20 Q60 5 120 15 Q180 28 240 18 Q300 8 360 20 Q420 32 480 16 L480 40 L0 40Z" fill="#FFFFFF"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- ===== 铁路 Section ===== -->
+        <div class="section">
+            <div class="section-title">
+                <div class="title-icon-bar"></div>
+                <span class="title-text">铁路</span>
+                <div class="title-line"></div>
+            </div>
+            <div class="module-grid">
+                <div
+                        class="module-item ripple-container"
+                        v-for="item in railwayModules"
+                        :key="'r-' + item.name"
+                        @click="handleClick($event, item)"
+                >
+                    <div class="hexagon-wrap">
+                        <div class="hexagon-bg" v-html="item.icon"></div>
+                    </div>
+                    <span class="module-name">{{ item.name }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- ===== 客运 Section ===== -->
+        <div class="section">
+            <div class="section-title">
+                <div class="title-icon-bar"></div>
+                <span class="title-text">客运</span>
+                <div class="title-line"></div>
+            </div>
+            <div class="module-grid">
+                <div
+                        class="module-item ripple-container"
+                        v-for="item in passengerModules"
+                        :key="'p-' + item.name"
+                        @click="handleClick($event, item)"
+                >
+                    <div class="hexagon-wrap">
+                        <div class="hexagon-bg" v-html="item.icon"></div>
+                    </div>
+                    <span class="module-name">{{ item.name }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Footer ===== -->
+        <div class="footer">
+            <p class="footer-text">太仓市交通运输局 · 便捷出行服务平台</p>
+        </div>
+        <div class="footer-safe"></div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref } = Vue
+
+    /* ===== SVG Icons ===== */
+    const ICONS = {
+        ticket: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 16c0-2.2 1.8-4 4-4h28c2.2 0 4 1.8 4 4v1.5c1.7 0 3 1.3 3 3s-1.3 3-3 3V25c0 2.2-1.8 4-4 4v4c0 2.2-1.8 4-4 4H14c-2.2 0-4-1.8-4-4v-4c-2.2 0-4-1.8-4-4v-1.5c1.7 0 3-1.3 3-3s-1.3-3-3-3V16z" fill="#fff"/>
+        <line x1="17" y1="12" x2="17" y2="37" stroke="#2563EB" stroke-width="2" stroke-dasharray="3 2"/>
+        <rect x="23" y="21" width="14" height="2.5" rx="1.25" fill="#2563EB"/>
+        <rect x="23" y="27" width="10" height="2.5" rx="1.25" fill="#2563EB"/>
+      </svg>`,
+
+        train: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="8" width="20" height="24" rx="4" fill="#fff"/>
+        <rect x="17" y="13" width="14" height="9" rx="2" fill="#2563EB"/>
+        <circle cx="20.5" cy="28" r="1.5" fill="#2563EB"/>
+        <circle cx="27.5" cy="28" r="1.5" fill="#2563EB"/>
+        <path d="M16 34l-5 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M32 34l5 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M24 4l-3.5 4h7L24 4z" fill="#fff"/>
+      </svg>`,
+
+        bus: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="28" height="24" rx="5" fill="#fff"/>
+        <rect x="14" y="14" width="20" height="9" rx="2.5" fill="#2563EB"/>
+        <circle cx="17.5" cy="32" r="2" fill="#2563EB"/>
+        <circle cx="30.5" cy="32" r="2" fill="#2563EB"/>
+        <rect x="10" y="34" width="28" height="3.5" rx="1.75" fill="#fff" opacity="0.75"/>
+      </svg>`,
+
+        car: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 28l5-10 6.5-4h7l6.5 4 5 10v4a2 2 0 01-2 2H12a2 2 0 01-2-2v-4z" fill="#fff"/>
+        <rect x="16" y="20" width="6.5" height="6" rx="1.5" fill="#2563EB"/>
+        <rect x="25.5" y="20" width="6.5" height="6" rx="1.5" fill="#2563EB"/>
+        <circle cx="16" cy="36" r="2.5" fill="#2563EB"/>
+        <circle cx="32" cy="36" r="2.5" fill="#2563EB"/>
+      </svg>`,
+
+        taxi: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="19" y="6" width="10" height="6" rx="2.5" fill="#fff"/>
+        <path d="M10 28l5-10 6.5-4h7l6.5 4 5 10v4a2 2 0 01-2 2H12a2 2 0 01-2-2v-4z" fill="#fff"/>
+        <rect x="16" y="20" width="6.5" height="6" rx="1.5" fill="#2563EB"/>
+        <rect x="25.5" y="20" width="6.5" height="6" rx="1.5" fill="#2563EB"/>
+        <circle cx="16" cy="36" r="2.5" fill="#2563EB"/>
+        <circle cx="32" cy="36" r="2.5" fill="#2563EB"/>
+      </svg>`
+    }
+
+    /* ===== Vue App ===== */
+    const app = createApp({
+        setup() {
+            const bannerSrc = ref('banner.jpg')
+            const bannerLoaded = ref(false)
+
+            const railwayModules = ref([
+                { name: '12306',   icon: ICONS.ticket, url: 'https://www.12306.cn' },
+                { name: '太仓站',   icon: ICONS.train,  url: '' },
+                { name: '太仓南站', icon: ICONS.train,  url: '' },
+                { name: '公交',     icon: ICONS.bus,    url: '' },
+                { name: '网约车',   icon: ICONS.car,    url: '' },
+                { name: '出租车',   icon: ICONS.taxi,   url: '' }
+            ])
+
+            const passengerModules = ref([
+                { name: '12306',   icon: ICONS.ticket, url: 'https://www.12306.cn' },
+                { name: '太仓站',   icon: ICONS.train,  url: '' },
+                { name: '太仓南站', icon: ICONS.train,  url: '' },
+                { name: '公交',     icon: ICONS.bus,    url: '' },
+                { name: '网约车',   icon: ICONS.car,    url: '' },
+                { name: '出租车',   icon: ICONS.taxi,   url: '' }
+            ])
+
+            /* Ripple effect */
+            const createRipple = (e) => {
+                const el = e.currentTarget
+                const ripple = document.createElement('span')
+                const rect = el.getBoundingClientRect()
+                const size = Math.max(rect.width, rect.height)
+                ripple.style.width = ripple.style.height = size + 'px'
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px'
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px'
+                ripple.className = 'ripple'
+                el.appendChild(ripple)
+                ripple.addEventListener('animationend', () => ripple.remove())
+            }
+
+            const handleClick = (e, item) => {
+                createRipple(e)
+
+                if (item.url) {
+                    window.location.href = item.url
+                    return
+                }
+
+                ElementPlus.ElMessage({
+                    message: `点击了「${item.name}」`,
+                    type: 'success',
+                    duration: 1800,
+                    offset: 60
+                })
+            }
+
+            return {
+                bannerSrc,
+                bannerLoaded,
+                railwayModules,
+                passengerModules,
+                handleClick
+            }
+        }
+    })
+
+    app.use(ElementPlus)
+    app.mount('#app')
+</script>
+</body>
+</html>
